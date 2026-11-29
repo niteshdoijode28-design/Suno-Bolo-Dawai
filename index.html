@@ -3,368 +3,410 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sono-Bolo Dawai</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suno-Bolo Dawai</title>
 <style>
-* {
-  box-sizing: border-box;
-}
-body {
-  margin: 0;
-  padding: 20px;
-  font-family: Arial, sans-serif;
-  background: #eef5ff;
-  color: #17324d;
-}
-.container {
-  max-width: 520px;
-  margin: auto;
-}
-header {
-  background: #1265b5;
-  color: white;
-  text-align: center;
-  padding: 24px 12px;
-  border-radius: 18px;
-}
-header h1 {
-  margin: 0;
-  font-size: 30px;
-}
-header p {
-  font-size: 17px;
-}
-.card {
-  background: white;
-  margin-top: 18px;
-  padding: 20px;
-  border-radius: 16px;
-  box-shadow: 0 3px 12px #00000010;
-}
-h2 {
-  font-size: 22px;
-}
-input, select {
-  width: 100%;
-  padding: 15px;
-  margin: 8px 0 15px;
-  border: 2px solid #cbd9e8;
-  border-radius: 10px;
-  font-size: 17px;
-}
-button {
-  width: 100%;
-  padding: 16px;
-  margin: 7px 0;
-  border: none;
-  border-radius: 12px;
-  font-size: 18px;
-  font-weight: bold;
-  cursor: pointer;
-  background: #1265b5;
-  color: white;
-}
-button:active {
-  opacity: .75;
-}
-.green {
-  background: #168447;
-}
-.orange {
-  background: #e78b16;
-}
-.red {
-  background: #c83e3e;
-}
-.medicine {
-  background: #f0f6ff;
-  padding: 15px;
-  margin: 12px 0;
-  border-radius: 12px;
-  border-left: 5px solid #1265b5;
-}
-.medicine strong {
-  font-size: 21px;
-}
-.medicine p {
-  font-size: 16px;
-}
-.small {
-  font-size: 14px;
-  color: #52677c;
-}
-footer {
-  text-align: center;
-  padding: 20px 5px;
-  color: #52677c;
-}
+*{box-sizing:border-box}
+body{margin:0;padding:18px;background:#edf5ff;color:#17324d;font-family:Arial}
+.container{max-width:520px;margin:auto}
+header{background:#1265b5;color:white;text-align:center;padding:24px;border-radius:18px}
+h1{font-size:29px;margin:0}
+.card{background:white;padding:20px;margin-top:18px;border-radius:16px;box-shadow:0 3px 12px #0001}
+h2{font-size:21px}
+input,select{width:100%;padding:14px;margin:8px 0 15px;border:1px solid #b9cce0;border-radius:10px;font-size:16px}
+button{width:100%;padding:15px;margin:7px 0;border:0;border-radius:11px;background:#1265b5;color:white;font-size:17px;font-weight:bold}
+.green{background:#168447}
+.red{background:#c83e3e}
+.orange{background:#db8719}
+.medicine{background:#edf5ff;padding:14px;margin:12px 0;border-radius:12px}
+.hidden{display:none}
+.small{font-size:13px;color:#65798d}
 </style>
 </head>
-
 <body>
 <div class="container">
 
 <header>
-  <h1>🔊 Sono-Bolo Dawai</h1>
-  <p>Your Medicine, Your Voice, Your Health ❤️</p>
-  <div id="clock">Loading time...</div>
+<h1>🔊 Suno-Bolo Dawai</h1>
+<p>Your Smart Medicine Reminder Assistant ❤️</p>
+<p id="clock"></p>
 </header>
 
+<!-- LOGIN -->
+<div class="card" id="authPanel">
+<h2>🔐 Login / Register</h2>
+<input id="email" type="email" placeholder="Enter your email ID">
+<input id="password" type="password" placeholder="Enter password (minimum 6 characters)">
+<button onclick="register()">Create New Account</button>
+<button class="green" onclick="login()">Login</button>
+<p class="small">Use your registered email ID and password.</p>
+<p id="authStatus"></p>
+</div>
+
+<!-- APP -->
+<div id="appPanel" class="hidden">
+
 <div class="card">
-  <h2>➕ Add Medicine Reminder</h2>
-
-  <label>Medicine Name</label>
-  <input id="medicineName" type="text"
-    placeholder="Example: Vitamin tablet">
-
-  <label>Medicine Time</label>
-  <input id="medicineTime" type="time">
-
-  <label>Reminder Instructions</label>
-  <input id="instructions" type="text"
-    placeholder="Example: Take after food">
-
-  <label>Voice Language</label>
-  <select id="language">
-    <option value="en-IN">English</option>
-    <option value="hi-IN">Hindi</option>
-  </select>
-
-  <button onclick="addMedicine()">
-    ➕ Save Medicine
-  </button>
-
-  <button class="orange" onclick="testVoice()">
-    🔊 Test Voice
-  </button>
+<p>Welcome, <strong id="userEmail"></strong></p>
+<button class="red" onclick="logout()">Logout</button>
 </div>
 
 <div class="card">
-  <h2>💊 My Medicine Schedule</h2>
-  <div id="medicineList">
-    <p>No medicines added yet.</p>
-  </div>
+<h2>➕ Add Medicine Reminder</h2>
+
+<label>Medicine Name</label>
+<input id="medicineName" placeholder="Example: Vitamin tablet">
+
+<label>Medicine Date</label>
+<input id="medicineDate" type="date">
+
+<label>Medicine Time</label>
+<input id="medicineTime" type="time">
+
+<label>Instructions</label>
+<input id="instructions" placeholder="Example: Take after food">
+
+<label>Voice Language</label>
+<select id="language">
+<option value="en-IN">English</option>
+<option value="hi-IN">Hindi</option>
+<option value="kn-IN">Kannada</option>
+</select>
+
+<button onclick="addMedicine()">Save Medicine Reminder</button>
+<button class="orange" onclick="testVoice()">🔊 Test Voice</button>
 </div>
 
 <div class="card">
-  <h2>🔔 Reminder Status</h2>
-  <p id="status">Your reminders will appear here.</p>
-  <button class="green" onclick="enableNotifications()">
-    Enable Notifications
-  </button>
+<h2>💊 My Medicine Schedule</h2>
+<div id="medicineList">Loading...</div>
 </div>
 
-<footer>
-  <strong>Sono-Bolo Dawai</strong>
-  <p>Helping elderly people remember their medicines.</p>
-  <p class="small">Always follow your doctor's prescription.</p>
+<div class="card">
+<h2>🔔 Notification Settings</h2>
+<button class="green" onclick="enableNotifications()">Enable Notifications</button>
+<p id="status">Your reminders will appear here.</p>
+</div>
+
+</div>
+
+<footer style="text-align:center;padding:20px">
+<strong>Suno-Bolo Dawai</strong>
+<p class="small">Helping elderly people remember their medicines.</p>
 </footer>
-
 </div>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 
 <script>
-let medicines = JSON.parse(
-  localStorage.getItem("sonoMedicines") || "[]"
-);
+// 1. PASTE YOUR FIREBASE CONFIGURATION HERE
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT.appspot.com",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
 
-let takenToday = JSON.parse(
-  localStorage.getItem("sonoTaken") || "{}"
-);
+firebase.initializeApp(firebaseConfig);
 
-let alerted = JSON.parse(
-  localStorage.getItem("sonoAlerted") || "{}"
-);
+const auth = firebase.auth();
+const db = firebase.firestore();
 
-function saveData() {
-  localStorage.setItem(
-    "sonoMedicines", JSON.stringify(medicines)
-  );
-  localStorage.setItem(
-    "sonoTaken", JSON.stringify(takenToday)
-  );
-  localStorage.setItem(
-    "sonoAlerted", JSON.stringify(alerted)
-  );
+let currentUser = null;
+let unsubscribe = null;
+let reminders = [];
+let alerted = new Set();
+
+// 2. REGISTER
+async function register() {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  try {
+    await auth.createUserWithEmailAndPassword(email,password);
+    document.getElementById("authStatus").innerText =
+      "Account created successfully!";
+  } catch(error) {
+    document.getElementById("authStatus").innerText = error.message;
+  }
 }
 
-function speak(message, lang) {
-  if (!("speechSynthesis" in window)) {
-    alert("Voice is not supported in this browser.");
+// 3. LOGIN
+async function login() {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  try {
+    await auth.signInWithEmailAndPassword(email,password);
+  } catch(error) {
+    document.getElementById("authStatus").innerText = error.message;
+  }
+}
+
+// 4. LOGOUT
+async function logout() {
+  await auth.signOut();
+}
+
+// 5. CHECK LOGIN
+auth.onAuthStateChanged(user => {
+  currentUser = user;
+
+  document.getElementById("authPanel").classList.toggle("hidden",!!user);
+  document.getElementById("appPanel").classList.toggle("hidden",!user);
+
+  if(user) {
+    document.getElementById("userEmail").innerText = user.email;
+    loadMedicines();
+  } else {
+    if(unsubscribe) unsubscribe();
+    reminders = [];
+    document.getElementById("medicineList").innerHTML = "";
+  }
+});
+
+// 6. USER'S PRIVATE MEDICINE DATABASE
+function medicineCollection() {
+  return db.collection("users")
+    .doc(currentUser.uid)
+    .collection("medicines");
+}
+
+// 7. SAVE MEDICINE
+async function addMedicine() {
+  const name = document.getElementById("medicineName").value.trim();
+  const date = document.getElementById("medicineDate").value;
+  const time = document.getElementById("medicineTime").value;
+  const instruction = document.getElementById("instructions").value.trim();
+  const language = document.getElementById("language").value;
+
+  if(!name || !date || !time) {
+    alert("Please enter medicine name, date and time.");
     return;
   }
 
-  window.speechSynthesis.cancel();
+  try {
+    await medicineCollection().add({
+      name, date, time, instruction, language,
+      alerted: false,
+      taken: false,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
 
-  let speech = new SpeechSynthesisUtterance(message);
-  speech.lang = lang || "en-IN";
-  speech.rate = 0.85;
-  speech.pitch = 1;
+    document.getElementById("medicineName").value = "";
+    document.getElementById("medicineDate").value = "";
+    document.getElementById("medicineTime").value = "";
+    document.getElementById("instructions").value = "";
 
-  window.speechSynthesis.speak(speech);
-}
-
-function testVoice() {
-  let lang = document.getElementById("language").value;
-
-  let message = lang === "hi-IN"
-    ? "नमस्ते। यह आपकी दवाई की याद दिलाने वाला ऐप है।"
-    : "Hello! Welcome to Sono Bolo Dawai. Your medicine reminder is ready.";
-
-  speak(message, lang);
-}
-
-function addMedicine() {
-  let name = document.getElementById("medicineName").value.trim();
-  let time = document.getElementById("medicineTime").value;
-  let instruction = document.getElementById("instructions").value.trim();
-  let language = document.getElementById("language").value;
-
-  if (!name || !time) {
-    alert("Please enter medicine name and time.");
-    return;
+    document.getElementById("status").innerText =
+      "Medicine reminder saved to your account!";
+  } catch(error) {
+    alert("Could not save reminder: " + error.message);
   }
+}
 
-  medicines.push({
-    id: Date.now(),
-    name,
-    time,
-    instruction,
-    language
+// 8. LOAD MEDICINES FROM CLOUD
+function loadMedicines() {
+  if(unsubscribe) unsubscribe();
+
+  unsubscribe = medicineCollection().onSnapshot(snapshot => {
+    reminders = snapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    }));
+    displayMedicines();
+  }, error => {
+    document.getElementById("medicineList").innerText =
+      "Could not load medicines: " + error.message;
   });
-
-  saveData();
-  displayMedicines();
-
-  document.getElementById("medicineName").value = "";
-  document.getElementById("medicineTime").value = "";
-  document.getElementById("instructions").value = "";
-
-  document.getElementById("status").innerText =
-    "Medicine reminder saved successfully!";
 }
 
+// 9. DISPLAY SCHEDULE
 function displayMedicines() {
-  let list = document.getElementById("medicineList");
+  const list = document.getElementById("medicineList");
   list.innerHTML = "";
 
-  if (medicines.length === 0) {
-    list.innerHTML = "<p>No medicines added yet.</p>";
+  if(reminders.length === 0) {
+    list.innerText = "No medicine reminders added yet.";
     return;
   }
 
-  medicines.forEach(m => {
-    let item = document.createElement("div");
+  reminders.forEach(m => {
+    const item = document.createElement("div");
     item.className = "medicine";
 
-    let name = document.createElement("strong");
-    name.textContent = "💊 " + m.name;
+    const heading = document.createElement("h3");
+    heading.textContent = "💊 " + m.name;
 
-    let time = document.createElement("p");
-    time.textContent = "⏰ " + m.time;
+    const details = document.createElement("p");
+    details.textContent = "📅 " + m.date + " | ⏰ " + m.time;
 
-    let instruction = document.createElement("p");
+    const instruction = document.createElement("p");
     instruction.textContent = m.instruction || "No extra instructions";
 
-    let remove = document.createElement("button");
-    remove.className = "red";
-    remove.textContent = "Delete Reminder";
-    remove.onclick = () => deleteMedicine(m.id);
+    const state = document.createElement("p");
+    state.textContent = m.taken ? "✅ Marked as taken" : "⏳ Scheduled";
 
-    item.append(name, time, instruction, remove);
+    const takenButton = document.createElement("button");
+    takenButton.className = "green";
+    takenButton.textContent = "Mark as Taken";
+    takenButton.onclick = () => markTaken(m.id);
+
+    const deleteButton = document.createElement("button");
+    deleteButton.className = "red";
+    deleteButton.textContent = "Delete Reminder";
+    deleteButton.onclick = () => deleteMedicine(m.id);
+
+    item.append(heading,details,instruction,state,takenButton,deleteButton);
     list.appendChild(item);
   });
 }
 
-function deleteMedicine(id) {
-  if (!confirm("Delete this medicine reminder?")) return;
-
-  medicines = medicines.filter(m => m.id !== id);
-  delete alerted[id];
-  saveData();
-  displayMedicines();
+// 10. MARK MEDICINE AS TAKEN
+async function markTaken(id) {
+  try {
+    await medicineCollection().doc(id).update({taken:true});
+  } catch(error) {
+    alert(error.message);
+  }
 }
 
-async function enableNotifications() {
-  if (!("Notification" in window)) {
-    alert("Notifications are not supported in this browser.");
+// 11. DELETE MEDICINE
+async function deleteMedicine(id) {
+  if(!confirm("Delete this reminder?")) return;
+
+  try {
+    await medicineCollection().doc(id).delete();
+  } catch(error) {
+    alert(error.message);
+  }
+}
+
+// 12. VOICE REMINDER
+function speak(message,language) {
+  if(!("speechSynthesis" in window)) {
+    alert("Voice is not supported in this browser.");
     return;
   }
 
-  let permission = await Notification.requestPermission();
+  speechSynthesis.cancel();
 
-  if (permission === "granted") {
-    document.getElementById("status").innerText =
-      "Notifications enabled!";
-    new Notification("Sono-Bolo Dawai", {
-      body: "Medicine reminders are ready."
+  const speech = new SpeechSynthesisUtterance(message);
+  speech.lang = language || "en-IN";
+  speech.rate = 0.85;
+  speechSynthesis.speak(speech);
+}
+
+function testVoice() {
+  const language = document.getElementById("language").value;
+
+  const messages = {
+    "en-IN":"Hello! Welcome to Suno-Bolo Dawai. Your medicine reminder is ready.",
+    "hi-IN":"नमस्ते! सुनो बोलो दवाई में आपका स्वागत है।",
+    "kn-IN":"ನಮಸ್ಕಾರ! ಸುನೋ ಬೋಲೋ ದವಾಯಿ ಗೆ ಸ್ವಾಗತ."
+  };
+
+  speak(messages[language],language);
+}
+
+// 13. NOTIFICATION PERMISSION
+async function enableNotifications() {
+  if(!("Notification" in window)) {
+    alert("Browser notifications are not supported.");
+    return;
+  }
+
+  const permission = await Notification.requestPermission();
+
+  document.getElementById("status").innerText =
+    permission === "granted"
+    ? "Notifications enabled."
+    : "Notification permission not granted.";
+
+  if(permission === "granted") {
+    new Notification("Suno-Bolo Dawai", {
+      body:"Medicine notifications are enabled."
     });
-  } else {
-    document.getElementById("status").innerText =
-      "Notification permission was not granted.";
   }
 }
 
+// 14. CHECK REMINDER TIME
+function localDate() {
+  const d = new Date();
+  return d.getFullYear() + "-" +
+    String(d.getMonth()+1).padStart(2,"0") + "-" +
+    String(d.getDate()).padStart(2,"0");
+}
+
 function checkReminders() {
-  let now = new Date();
+  if(!currentUser) return;
+
+  const now = new Date();
+  const today = localDate();
+  const time = String(now.getHours()).padStart(2,"0") +
+    ":" + String(now.getMinutes()).padStart(2,"0");
 
   document.getElementById("clock").innerText =
-    now.toLocaleDateString() + " | " +
-    now.toLocaleTimeString();
+    now.toLocaleString();
 
-  let today = now.toLocaleDateString("en-CA");
-  let currentTime =
-    String(now.getHours()).padStart(2, "0") + ":" +
-    String(now.getMinutes()).padStart(2, "0");
+  reminders.forEach(async m => {
+    if(m.date === today && m.time === time &&
+       !m.alerted && !m.taken && !alerted.has(m.id)) {
 
-  medicines.forEach(m => {
-    let key = today + "_" + m.id;
+      alerted.add(m.id);
 
-    if (
-      m.time === currentTime &&
-      alerted[key] !== true &&
-      takenToday[key] !== true
-    ) {
-      alerted[key] = true;
-      saveData();
-
-      let message = m.language === "hi-IN"
-        ? "नमस्ते। आपकी दवाई लेने का समय हो गया है। " +
-          m.name + "। " + m.instruction
-        : "Hello! It is time for your medicine. " +
-          m.name + ". " + m.instruction;
-
-      speak(message, m.language);
-
-      document.getElementById("status").innerText =
-        "Reminder: " + m.name + " at " + m.time;
-
-      if ("Notification" in window &&
-          Notification.permission === "granted") {
-        new Notification("Sono-Bolo Dawai 💊", {
-          body: "Time for " + m.name
+      try {
+        await medicineCollection().doc(m.id).update({
+          alerted:true
         });
-      }
 
-      setTimeout(() => {
-        if (confirm("Did you take " + m.name + "?")) {
-          takenToday[key] = true;
-          saveData();
-          document.getElementById("status").innerText =
-            m.name + " marked as taken.";
-        } else {
-          speak("Please remember your scheduled medicine.", m.language);
+        const messages = {
+          "en-IN":"Hello! It is time for your medicine. " + m.name,
+          "hi-IN":"नमस्ते! आपकी दवाई लेने का समय हो गया है। " + m.name,
+          "kn-IN":"ನಮಸ್ಕಾರ! ನಿಮ್ಮ ಔಷಧಿ ತೆಗೆದುಕೊಳ್ಳುವ ಸಮಯವಾಗಿದೆ. " + m.name
+        };
+
+        speak(messages[m.language] || messages["en-IN"],m.language);
+
+        document.getElementById("status").innerText =
+          "Reminder: " + m.name;
+
+        if("Notification" in window &&
+           Notification.permission === "granted") {
+          new Notification("Suno-Bolo Dawai 💊", {
+            body:"Time for your medicine: " + m.name
+          });
         }
-      }, 3000);
+      } catch(error) {
+        alerted.delete(m.id);
+        console.error(error);
+      }
     }
   });
 }
 
-displayMedicines();
-checkReminders();
-setInterval(checkReminders, 1000);
+setInterval(checkReminders,15000);
+setInterval(() => {
+  document.getElementById("clock").innerText =
+    new Date().toLocaleString();
+},1000);
 </script>
-
 </body>
-    </html>
-    
+</html>
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /users/{userId}/medicines/{medicineId} {
+      allow read, write: if request.auth != null
+                         && request.auth.uid == userId;
+    }
+  }
+}
