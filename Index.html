@@ -1,0 +1,370 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sono-Bolo Dawai</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+  background: #eef5ff;
+  color: #17324d;
+}
+.container {
+  max-width: 520px;
+  margin: auto;
+}
+header {
+  background: #1265b5;
+  color: white;
+  text-align: center;
+  padding: 24px 12px;
+  border-radius: 18px;
+}
+header h1 {
+  margin: 0;
+  font-size: 30px;
+}
+header p {
+  font-size: 17px;
+}
+.card {
+  background: white;
+  margin-top: 18px;
+  padding: 20px;
+  border-radius: 16px;
+  box-shadow: 0 3px 12px #00000010;
+}
+h2 {
+  font-size: 22px;
+}
+input, select {
+  width: 100%;
+  padding: 15px;
+  margin: 8px 0 15px;
+  border: 2px solid #cbd9e8;
+  border-radius: 10px;
+  font-size: 17px;
+}
+button {
+  width: 100%;
+  padding: 16px;
+  margin: 7px 0;
+  border: none;
+  border-radius: 12px;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+  background: #1265b5;
+  color: white;
+}
+button:active {
+  opacity: .75;
+}
+.green {
+  background: #168447;
+}
+.orange {
+  background: #e78b16;
+}
+.red {
+  background: #c83e3e;
+}
+.medicine {
+  background: #f0f6ff;
+  padding: 15px;
+  margin: 12px 0;
+  border-radius: 12px;
+  border-left: 5px solid #1265b5;
+}
+.medicine strong {
+  font-size: 21px;
+}
+.medicine p {
+  font-size: 16px;
+}
+.small {
+  font-size: 14px;
+  color: #52677c;
+}
+footer {
+  text-align: center;
+  padding: 20px 5px;
+  color: #52677c;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+  <h1>🔊 Sono-Bolo Dawai</h1>
+  <p>Your Medicine, Your Voice, Your Health ❤️</p>
+  <div id="clock">Loading time...</div>
+</header>
+
+<div class="card">
+  <h2>➕ Add Medicine Reminder</h2>
+
+  <label>Medicine Name</label>
+  <input id="medicineName" type="text"
+    placeholder="Example: Vitamin tablet">
+
+  <label>Medicine Time</label>
+  <input id="medicineTime" type="time">
+
+  <label>Reminder Instructions</label>
+  <input id="instructions" type="text"
+    placeholder="Example: Take after food">
+
+  <label>Voice Language</label>
+  <select id="language">
+    <option value="en-IN">English</option>
+    <option value="hi-IN">Hindi</option>
+  </select>
+
+  <button onclick="addMedicine()">
+    ➕ Save Medicine
+  </button>
+
+  <button class="orange" onclick="testVoice()">
+    🔊 Test Voice
+  </button>
+</div>
+
+<div class="card">
+  <h2>💊 My Medicine Schedule</h2>
+  <div id="medicineList">
+    <p>No medicines added yet.</p>
+  </div>
+</div>
+
+<div class="card">
+  <h2>🔔 Reminder Status</h2>
+  <p id="status">Your reminders will appear here.</p>
+  <button class="green" onclick="enableNotifications()">
+    Enable Notifications
+  </button>
+</div>
+
+<footer>
+  <strong>Sono-Bolo Dawai</strong>
+  <p>Helping elderly people remember their medicines.</p>
+  <p class="small">Always follow your doctor's prescription.</p>
+</footer>
+
+</div>
+
+<script>
+let medicines = JSON.parse(
+  localStorage.getItem("sonoMedicines") || "[]"
+);
+
+let takenToday = JSON.parse(
+  localStorage.getItem("sonoTaken") || "{}"
+);
+
+let alerted = JSON.parse(
+  localStorage.getItem("sonoAlerted") || "{}"
+);
+
+function saveData() {
+  localStorage.setItem(
+    "sonoMedicines", JSON.stringify(medicines)
+  );
+  localStorage.setItem(
+    "sonoTaken", JSON.stringify(takenToday)
+  );
+  localStorage.setItem(
+    "sonoAlerted", JSON.stringify(alerted)
+  );
+}
+
+function speak(message, lang) {
+  if (!("speechSynthesis" in window)) {
+    alert("Voice is not supported in this browser.");
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+
+  let speech = new SpeechSynthesisUtterance(message);
+  speech.lang = lang || "en-IN";
+  speech.rate = 0.85;
+  speech.pitch = 1;
+
+  window.speechSynthesis.speak(speech);
+}
+
+function testVoice() {
+  let lang = document.getElementById("language").value;
+
+  let message = lang === "hi-IN"
+    ? "नमस्ते। यह आपकी दवाई की याद दिलाने वाला ऐप है।"
+    : "Hello! Welcome to Sono Bolo Dawai. Your medicine reminder is ready.";
+
+  speak(message, lang);
+}
+
+function addMedicine() {
+  let name = document.getElementById("medicineName").value.trim();
+  let time = document.getElementById("medicineTime").value;
+  let instruction = document.getElementById("instructions").value.trim();
+  let language = document.getElementById("language").value;
+
+  if (!name || !time) {
+    alert("Please enter medicine name and time.");
+    return;
+  }
+
+  medicines.push({
+    id: Date.now(),
+    name,
+    time,
+    instruction,
+    language
+  });
+
+  saveData();
+  displayMedicines();
+
+  document.getElementById("medicineName").value = "";
+  document.getElementById("medicineTime").value = "";
+  document.getElementById("instructions").value = "";
+
+  document.getElementById("status").innerText =
+    "Medicine reminder saved successfully!";
+}
+
+function displayMedicines() {
+  let list = document.getElementById("medicineList");
+  list.innerHTML = "";
+
+  if (medicines.length === 0) {
+    list.innerHTML = "<p>No medicines added yet.</p>";
+    return;
+  }
+
+  medicines.forEach(m => {
+    let item = document.createElement("div");
+    item.className = "medicine";
+
+    let name = document.createElement("strong");
+    name.textContent = "💊 " + m.name;
+
+    let time = document.createElement("p");
+    time.textContent = "⏰ " + m.time;
+
+    let instruction = document.createElement("p");
+    instruction.textContent = m.instruction || "No extra instructions";
+
+    let remove = document.createElement("button");
+    remove.className = "red";
+    remove.textContent = "Delete Reminder";
+    remove.onclick = () => deleteMedicine(m.id);
+
+    item.append(name, time, instruction, remove);
+    list.appendChild(item);
+  });
+}
+
+function deleteMedicine(id) {
+  if (!confirm("Delete this medicine reminder?")) return;
+
+  medicines = medicines.filter(m => m.id !== id);
+  delete alerted[id];
+  saveData();
+  displayMedicines();
+}
+
+async function enableNotifications() {
+  if (!("Notification" in window)) {
+    alert("Notifications are not supported in this browser.");
+    return;
+  }
+
+  let permission = await Notification.requestPermission();
+
+  if (permission === "granted") {
+    document.getElementById("status").innerText =
+      "Notifications enabled!";
+    new Notification("Sono-Bolo Dawai", {
+      body: "Medicine reminders are ready."
+    });
+  } else {
+    document.getElementById("status").innerText =
+      "Notification permission was not granted.";
+  }
+}
+
+function checkReminders() {
+  let now = new Date();
+
+  document.getElementById("clock").innerText =
+    now.toLocaleDateString() + " | " +
+    now.toLocaleTimeString();
+
+  let today = now.toLocaleDateString("en-CA");
+  let currentTime =
+    String(now.getHours()).padStart(2, "0") + ":" +
+    String(now.getMinutes()).padStart(2, "0");
+
+  medicines.forEach(m => {
+    let key = today + "_" + m.id;
+
+    if (
+      m.time === currentTime &&
+      alerted[key] !== true &&
+      takenToday[key] !== true
+    ) {
+      alerted[key] = true;
+      saveData();
+
+      let message = m.language === "hi-IN"
+        ? "नमस्ते। आपकी दवाई लेने का समय हो गया है। " +
+          m.name + "। " + m.instruction
+        : "Hello! It is time for your medicine. " +
+          m.name + ". " + m.instruction;
+
+      speak(message, m.language);
+
+      document.getElementById("status").innerText =
+        "Reminder: " + m.name + " at " + m.time;
+
+      if ("Notification" in window &&
+          Notification.permission === "granted") {
+        new Notification("Sono-Bolo Dawai 💊", {
+          body: "Time for " + m.name
+        });
+      }
+
+      setTimeout(() => {
+        if (confirm("Did you take " + m.name + "?")) {
+          takenToday[key] = true;
+          saveData();
+          document.getElementById("status").innerText =
+            m.name + " marked as taken.";
+        } else {
+          speak("Please remember your scheduled medicine.", m.language);
+        }
+      }, 3000);
+    }
+  });
+}
+
+displayMedicines();
+checkReminders();
+setInterval(checkReminders, 1000);
+</script>
+
+</body>
+    </html>
+    
