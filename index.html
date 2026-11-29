@@ -5,57 +5,146 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Suno-Bolo Dawai</title>
 <style>
-*{box-sizing:border-box;font-family:Arial} body{margin:0;background:#eef2ff}
-.box{max-width:420px;margin:20px auto;background:#fff;padding:20px;border-radius:16px;box-shadow:0 5px 20px #0002}
-h1{text-align:center;color:#2563eb} h2{text-align:center}
-input,button{width:100%;padding:13px;margin:8px 0;border-radius:10px;border:1px solid #ccc;font-size:16px}
-.blue{background:#2563eb;color:#fff;border:none;font-weight:bold}
-.green{background:#16a34a;color:#fff;border:none;font-weight:bold}
-.red{background:#ef4444;color:#fff;border:none;font-weight:bold}
-.card{background:#f1f5ff;padding:12px;border-radius:12px;margin:10px 0}
-.small{font-size:13px;color:#666;text-align:center}
+body{font-family:Arial; background:#f1f5f9; margin:0; padding:15px;}
+.box{background:white; padding:18px; border-radius:16px; margin-bottom:15px;}
+.blue{background:#2563eb; color:white; text-align:center;}
+#clock{font-size:40px; font-weight:bold;}
+input, select{width:100%; padding:12px; margin:7px 0; border:1px solid #ddd; border-radius:10px; font-size:15px; box-sizing:border-box;}
+button{width:100%; padding:13px; border:none; border-radius:10px; font-size:16px; font-weight:bold; margin-top:8px; cursor:pointer; color:white;}
+.btn-blue{background:#2563eb;} .btn-green{background:#16a34a;} .btn-orange{background:#ea580c;}
+.item{background:#f0fdf4; border:1px solid #bbf7d0; padding:12px; border-radius:12px; margin-top:10px; display:flex; justify-content:space-between; align-items:center;}
 </style>
 </head>
 <body>
-<div class="box" id="loginBox">
-<h1>🔊 Suno-Bolo Dawai</h1>
-<h2>Login / Register</h2>
-<input id="email" type="email" placeholder="Enter your email ID">
-<input id="pass" type="password" placeholder="Enter password (minimum 4 characters)">
-<button class="blue" onclick="login()">Create New Account</button>
-<button class="green" onclick="login()">Login</button>
-<p class="small">Pehli baar Email daloge to Account ban jayega.<br>Dusri baar wahi Email + Password se Login hoga.</p>
-<p id="msg" style="color:red;text-align:center"></p>
+
+<!-- 1. CLOCK -->
+<div class="box blue">
+  <div id="clock">00:00:00</div>
+  <div id="date"></div>
+  <div id="greet"></div>
 </div>
-<div class="box" id="appBox" style="display:none">
-<h1>🔊 Suno-Bolo Dawai</h1>
-<p id="welcome" style="text-align:center"></p>
-<input id="medName" placeholder="Dawai ka naam">
-<input id="medTime" type="time">
-<button class="blue" onclick="addMed()">+ Dawai Add Karo</button>
-<button class="green" onclick="speakAll()">🔊 Suno Bolo - Sab Dawai Sunao</button>
-<div id="list"></div>
-<button class="red" onclick="logout()">Logout</button>
+
+<!-- 2. LOGIN -->
+<div class="box">
+  <h2 style="text-align:center;">🔊 Suno-Bolo Dawai</h2>
+  <p style="text-align:center; color:#666;">Apni dawai kabhi mat bhoolo</p>
+  <input id="userName" placeholder="Apna Naam likho - jaise Ramesh">
+  <input id="userEmail" placeholder="Email ID likho">
+  <button class="btn-blue" onclick="login()">Login / Start</button>
+  <p id="welcome" style="text-align:center; color:green; font-weight:bold;"></p>
 </div>
+
+<!-- 3. DAWAI ADD -->
+<div class="box">
+  <h3>💊 Dawai Add Karo</h3>
+  <input id="dawaiNaam" placeholder="Dawai ka naam">
+  <input id="dawaiTime" type="time">
+  <select id="dawaiFor">
+    <option value="Mere Liye">Mere Liye (Self)</option>
+    <option value="Papa ke liye">Papa ke liye</option>
+    <option value="Mummy ke liye">Mummy ke liye</option>
+    <option value="Dada-Dadi ke liye">Dada-Dadi ke liye</option>
+    <option value="Bete / Beti ke liye">Bete / Beti ke liye</option>
+    <option value="Family ke kisi aur ke liye">Family ke kisi aur ke liye</option>
+  </select>
+  <input id="familyPhone" placeholder="Family ka WhatsApp Number (optional)">
+  <button class="btn-orange" onclick="addDawai()">+ Dawai Add Karo</button>
+  <button class="btn-green" onclick="boloSab()">🔊 Suno - Sab Dawaiyaan Bolo</button>
+  <div id="list"></div>
+</div>
+
+<!-- 4. NEXT REMINDER -->
+<div class="box">
+  <h3>🔔 Next Reminder</h3>
+  <p id="nextBox">Abhi koi dawai nahi hai.</p>
+</div>
+
 <script>
-let user = localStorage.getItem("suno_user");
-if(user){ showApp(user); }
-function login(){
-  let e=document.getElementById("email").value.trim();
-  let p=document.getElementById("pass").value.trim();
-  if(!e.includes("@")){ document.getElementById("msg").innerText="Sahi Email ID dalo bhai!"; return; }
-  if(p.length<4){ document.getElementById("msg").innerText="Password kam se kam 4 akshar ka rakho!"; return; }
-  let saved=localStorage.getItem("suno_pass_"+e);
-  if(saved && saved!==p){ document.getElementById("msg").innerText="Galat Password hai!"; return; }
-  if(!saved){ localStorage.setItem("suno_pass_"+e,p); alert("Account ban gaya!"); }
-  localStorage.setItem("suno_user",e); showApp(e);
+// ----- CLOCK -----
+function clock(){
+  let n = new Date();
+  document.getElementById('clock').innerText = n.toLocaleTimeString('en-IN');
+  document.getElementById('date').innerText = n.toLocaleDateString('en-IN',{weekday:'long', day:'numeric', month:'long', year:'numeric'});
+  let h = n.getHours();
+  let g = h < 12 ? "Good Morning" : h < 17 ? "Good Afternoon" : "Good Evening";
+  document.getElementById('greet').innerText = g;
 }
-function showApp(e){ document.getElementById("loginBox").style.display="none"; document.getElementById("appBox").style.display="block"; document.getElementById("welcome").innerText="Welcome: "+e; render(); }
-function logout(){ localStorage.removeItem("suno_user"); location.reload(); }
-function addMed(){ let n=document.getElementById("medName").value.trim(); let t=document.getElementById("medTime").value; if(!n||!t){alert("Naam aur Time dono dalo");return;} let a=JSON.parse(localStorage.getItem("suno_meds")||"[]"); a.push({n,t}); localStorage.setItem("suno_meds",JSON.stringify(a)); document.getElementById("medName").value=""; render(); }
-function render(){ let a=JSON.parse(localStorage.getItem("suno_meds")||"[]"); let h=""; a.forEach((m,i)=>{ h+=`<div class="card"><b>${m.n}</b><br>Time: ${m.t}<br><button class="red" onclick="delMed(${i})" style="padding:6px;margin-top:6px">Delete</button></div>`; }); if(!a.length) h="<p class='small'>Abhi koi dawai add nahi hai.</p>"; document.getElementById("list").innerHTML=h; }
-function delMed(i){ let a=JSON.parse(localStorage.getItem("suno_meds")||"[]"); a.splice(i,1); localStorage.setItem("suno_meds",JSON.stringify(a)); render(); }
-function speakAll(){ let a=JSON.parse(localStorage.getItem("suno_meds")||"[]"); let t=a.length?"Aapki dawaiyaan hain. "+a.map(m=>m.n+" "+m.t+" baje").join(", "):"Abhi koi dawai add nahi hai"; let u=new SpeechSynthesisUtterance(t); u.lang="hi-IN"; speechSynthesis.speak(u); }
+setInterval(clock, 1000); clock();
+
+// ----- LOGIN -----
+let user = "";
+function login(){
+  user = document.getElementById('userName').value;
+  let email = document.getElementById('userEmail').value;
+  if(!user || !email.includes('@')){ alert('Naam aur sahi Email dalo'); return; }
+  document.getElementById('welcome').innerText = "Namaste " + user + "! Welcome ✅";
+  bolo("Namaste " + user + ". Suno Bolo Dawai me aapka swagat hai.");
+}
+
+// ----- DAWAI LIST -----
+let dawaiya = [];
+function addDawai(){
+  let naam = document.getElementById('dawaiNaam').value;
+  let time = document.getElementById('dawaiTime').value;
+  let kiskeLiye = document.getElementById('dawaiFor').value;
+  let phone = document.getElementById('familyPhone').value;
+  if(!naam || !time){ alert('Naam aur Time dalo'); return; }
+  dawaiya.push({naam, time, kiskeLiye, phone, liya: false});
+  dikhao();
+  bolo(kiskeLiye + " ke liye " + naam + " add ho gayi. Samay " + time);
+  document.getElementById('dawaiNaam').value = "";
+}
+
+function dikhao(){
+  let html = "";
+  dawaiya.forEach((d, i) => {
+    html += `<div class="item"><div><b>💊 ${d.naam}</b><br><small>👤 ${d.kiskeLiye} • ⏰ ${d.time}</small></div><button style="width:auto; background:#16a34a; padding:8px 12px;" onclick="liya(${i})">${d.liya ? '✅ Liya' : 'Liya'}</button></div>`;
+  });
+  document.getElementById('list').innerHTML = html;
+  if(dawaiya.length > 0){
+    document.getElementById('nextBox').innerText = "Aglee dawai: " + dawaiya[0].naam + " - " + dawaiya[0].time + " - " + dawaiya[0].kiskeLiye;
+  }
+}
+
+function liya(i){
+  dawaiya[i].liya = true;
+  dikhao();
+  bolo("Bahut badhiya! Dawai le li.");
+}
+
+// ----- BOLO -----
+function bolo(text){
+  let u = new SpeechSynthesisUtterance(text);
+  u.lang = 'hi-IN';
+  speechSynthesis.speak(u);
+}
+function boloSab(){
+  if(dawaiya.length == 0){ alert('Pehle dawai add karo'); return; }
+  let t = "Aapki dawaiyaan hain. ";
+  dawaiya.forEach(d => { t += d.kiskeLiye + " ke liye " + d.naam + ", samay " + d.time + ". "; });
+  bolo(t);
+}
+
+// ----- 30 MIN FAMILY ALERT -----
+setInterval(() => {
+  let abhi = new Date();
+  dawaiya.forEach(d => {
+    if(d.liya) return;
+    let [h, m] = d.time.split(':');
+    let dawaiTime = new Date(); dawaiTime.setHours(h, m, 0, 0);
+    let diff = (abhi - dawaiTime) / 60000; // minute me
+    if(diff >= 30 && !d.alertDiya){
+      d.alertDiya = true;
+      let msg = "Alert! " + d.kiskeLiye + " ne 30 minute me " + d.naam + " nahi li. Kripya unko yaad dilayein.";
+      bolo(msg);
+      alert("🚨 FAMILY ALERT!\n\n" + msg + "\n\nFamily Number: " + (d.phone || "Nahi diya"));
+      // WhatsApp kholna ho to
+      if(d.phone && d.phone.length >= 10){
+        window.open("https://wa.me/91" + d.phone.replace(/[^0-9]/g,'').slice(-10) + "?text=" + encodeURIComponent(msg), "_blank");
+      }
+    }
+  });
+}, 30000);
 </script>
 </body>
 </html>
